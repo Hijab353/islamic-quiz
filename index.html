@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Islamic Quiz Game - Timer + Listen</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #2E8B57; /* Sea Green */
+            font-family: 'Segoe UI', 'Arial', system-ui, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            max-width: 800px;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            padding: 20px 30px 30px 30px;
+            position: relative;
+        }
+
+        /* Quran Sticker */
+        .quran-sticker {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 55px;
+            background: #2E8B57;
+            padding: 10px 15px;
+            border-radius: 60px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        .progress-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-top: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #2E8B57;
+            padding-bottom: 10px;
+            gap: 10px;
+        }
+
+        .question-counter {
+            font-size: 18px;
+            font-weight: bold;
+            background: #2E8B57;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 30px;
+        }
+
+        .score-board {
+            font-size: 18px;
+            font-weight: bold;
+            background: #ffd966;
+            padding: 5px 15px;
+            border-radius: 30px;
+            color: #2d4a22;
+        }
+
+        .timer-area {
+            font-size: 20px;
+            font-weight: bold;
+            background: #1e3a1e;
+            color: #ffd966;
+            padding: 5px 15px;
+            border-radius: 30px;
+            font-family: monospace;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 15px 0 10px 0;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .listen-btn {
+            background: #2E8B57;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            padding: 8px 18px;
+            border-radius: 50px;
+            transition: 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .listen-btn:hover {
+            background: #1e6b3e;
+            transform: scale(1.05);
+        }
+
+        .question-text {
+            font-size: 26px;
+            font-weight: 600;
+            color: #1e3a1e;
+            margin: 10px 0 20px 0;
+            line-height: 1.4;
+            background: #e6f7e6;
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #2E8B57;
+            padding: 15px 20px;
+            border-radius: 50px;
+            font-size: 18px;
+            text-align: right;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            color: #1e3a1e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: #2E8B57;
+            color: white;
+            transform: scale(1.01);
+        }
+
+        .option-prefix {
+            font-weight: bold;
+            background: #2E8B57;
+            color: white;
+            width: 35px;
+            height: 35px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .correct {
+            background-color: #28a745 !important;
+            color: white !important;
+            border-color: #1e7e34 !important;
+        }
+
+        .wrong {
+            background-color: #dc3545 !important;
+            color: white !important;
+            border-color: #a71d2a !important;
+        }
+
+        .next-btn {
+            background: #2E8B57;
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+            margin-top: 20px;
+        }
+
+        .next-btn:hover {
+            background: #1e6b3e;
+            transform: scale(0.98);
+        }
+
+        .result-area {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .result-area h2 {
+            font-size: 35px;
+            color: #2E8B57;
+            margin-bottom: 20px;
+        }
+
+        .result-score {
+            font-size: 48px;
+            font-weight: bold;
+            background: gold;
+            display: inline-block;
+            padding: 15px 35px;
+            border-radius: 60px;
+            margin: 20px 0;
+        }
+
+        .restart-btn {
+            background: #2E8B57;
+            color: white;
+            padding: 12px 30px;
+            font-size: 20px;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #5a6e5a;
+        }
+
+        .warning-timer {
+            animation: blink 0.5s infinite;
+        }
+
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; background-color: #dc3545; color: white; }
+            100% { opacity: 1; }
+        }
+
+        @media (max-width: 550px) {
+            .quiz-container {
+                padding: 15px;
+            }
+            .question-text {
+                font-size: 20px;
+            }
+            .option-btn {
+                font-size: 15px;
+                padding: 10px 15px;
+            }
+            .quran-sticker {
+                font-size: 40px;
+                top: 8px;
+                right: 10px;
+            }
+            .timer-area {
+                font-size: 16px;
+            }
+            .listen-btn {
+                font-size: 22px;
+                padding: 5px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container" id="quizContainer">
+    <div class="quran-sticker">
+        📖 ﷽
+    </div>
+
+    <div id="quizContent">
+        <!-- dynamic content -->
+    </div>
+</div>
+
+<script>
+    // ======================== 50 QUESTIONS ========================
+    const questions = [
+        { text: "Quran mein kitne surah hain?", options: ["244", "144", "140", "114"], correct: "114" },
+        { text: "Kaun si surah 'Ummul Quran' kehlati hai?", options: ["Surah Yaseen", "Surah Fatiha", "Surah Rehman", "Surah Baqrah"], correct: "Surah Fatiha" },
+        { text: "Pehli wahi kahan nazil hui?", options: ["Madina", "Makkah", "Taif", "Kufa"], correct: "Makkah" },
+        { text: "Quran mein sabse zyada kis surah ka naam aaya hai?", options: ["Surah Baqrah", "Surah Maryam", "Surah Muhammad", "Surah Nuh"], correct: "Surah Baqrah" },
+        { text: "'Bismillah' kitni surah mein nahi hai?", options: ["1", "2", "0", "3"], correct: "1" },
+        { text: "Kaun si surah bina 'Bismillah' ke shuru hoti hai?", options: ["Surah Tauba", "Surah Fatiha", "Surah Ikhlas", "Surah Nas"], correct: "Surah Tauba" },
+        { text: "Quran ka sabse lamba surah kaunsa hai?", options: ["Surah Nysa", "Surah Bakra", "Surah Tauba", "Surah AleImran"], correct: "Surah Bakra" },
+        { text: "Quran ka sabse chhota surah kaunsa hai?", options: ["Surah Naas", "Surah Kausar", "Surah Falak", "Surah Ikhlas"], correct: "Surah Kausar" },
+        { text: "Quran mein kitne 'Makki' surah hain?", options: ["86", "70", "28", "114"], correct: "86" },
+        { text: "Quran mein kitne 'Madani' surah hain?", options: ["20", "28", "30", "40"], correct: "28" },
+        { text: "Farishton ka sardar kaun hai?", options: ["Jibraeel", "Mikaeel", "Izraeel", "Israfil"], correct: "Jibraeel" },
+        { text: "Jannat ka darwaza kon kholega?", options: ["Hazrat Musa", "Hazrat Muhammad", "Hazrat Jibraeel", "Hazrat Adam"], correct: "Hazrat Muhammad" },
+        { text: "Shaitan ko kisne rajm (pathar) kiya?", options: ["Hazrat Ibrahim", "Hazrat Ismail", "Hazrat Adam", "Hazrat Muhammad"], correct: "Hazrat Ibrahim" },
+        { text: "Aakhri nabee kaun hain?", options: ["Muhammad", "Adam", "Musa", "Isa"], correct: "Muhammad" },
+        { text: "Pehle nabee kaun hain?", options: ["Hazrat Adam", "Hazrat Musa", "Hazrat Essa", "Hazrat Idrees"], correct: "Hazrat Adam" },
+        { text: "Hazrat Muhammad (PBUH) ki pehli wife ka naam?", options: ["Khadija", "Ayesha", "Hajra", "Amna"], correct: "Khadija" },
+        { text: "Hazrat Muhammad (PBUH) ki betiyon ka naam?", options: ["Fatima, Ruqayya", "Zainab, Umme Kulsoom", "Sab betiyan", "Fatima, Ruqayya, Zainab, Umme Kulsoom"], correct: "Fatima, Ruqayya, Zainab, Umme Kulsoom" },
+        { text: "Hazrat Muhammad (PBUH) ke kitne chacha the?", options: ["9", "10", "11", "12"], correct: "11" },
+        { text: "Sab se pehle Islam kabool karne wali khwateen?", options: ["Khadija", "Fatima", "Ayesha", "Hajra"], correct: "Khadija" },
+        { text: "Sab se pehle Islam kabool karne wala mard?", options: ["Ali", "Abu Bakr", "Zaid", "Omer"], correct: "Abu Bakr" },
+        { text: "Hijrat ka pehla saal kis din shuru hota hai?", options: ["1 Muharram", "12 Rabi-ul-Awwal", "1 Ramzan", "10 Dhul Hijjah"], correct: "1 Muharram" },
+        { text: "Badr ki jung kab hui?", options: ["2 Hijri", "3 Hijri", "5 Hijri", "1 Hijri"], correct: "2 Hijri" },
+        { text: "Uhad ki jung kab hui?", options: ["3 Hijri", "4 Hijri", "5 Hijri", "2 Hijri"], correct: "3 Hijri" },
+        { text: "Khandaq ki jung main kis sahaba ne mashwara diya?", options: ["Salman Farsi", "Ali", "Omer", "Abu Bakr"], correct: "Salman Farsi" },
+        { text: "Sulah e Hudaibiya kis saal hui?", options: ["6 Hijri", "7 Hijri", "5 Hijri", "8 Hijri"], correct: "6 Hijri" },
+        { text: "Haqeeqat-ul-yaqeen kis ko kehte hain?", options: ["Ilm", "Deed", "Tajurba", "Quran"], correct: "Deed" },
+        { text: "Zakat kis par farz hai?", options: ["Sahib e Nisaab", "Har Muslim", "Amir", "Faqeer"], correct: "Sahib e Nisaab" },
+        { text: "Hajj ka farz hone ka pehla saal?", options: ["9 Hijri", "10 Hijri", "8 Hijri", "7 Hijri"], correct: "9 Hijri" },
+        { text: "Kaun si namaz beech mein nahi chari ja sakti?", options: ["Asr", "Fajr", "Isha", "Maghrib"], correct: "Asr" },
+        { text: "Islam mein pehla azan dene wala?", options: ["Bilal", "Zaid", "Ali", "Omer"], correct: "Bilal" },
+        { text: "Quran mein kis sahabi ka zikr aaya?", options: ["Zaid bin Haris", "Abu Bakr", "Ali", "Omer"], correct: "Zaid bin Haris" },
+        { text: "Abdullah naam kis nabee ka hai?", options: ["Muhammad ke walid", "Musa", "Ibrahim", "Nuh"], correct: "Muhammad ke walid" },
+        { text: "Hazrat Yousuf ka zindan mein kitna waqt raha?", options: ["7 saal", "8 saal", "9 saal", "10 saal"], correct: "7 saal" },
+        { text: "Hazrat Musa ne kis darvesh se ilm hasil kiya?", options: ["Khidr", "Ilyas", "Yousuf", "Shoaib"], correct: "Khidr" },
+        { text: "Hazrat Ibrahim ko aag mein kisne dala?", options: ["Namrood", "Firon", "Abu Lahab", "Shaddad"], correct: "Namrood" },
+        { text: "Qurbani kis nabee ke baad wajib hui?", options: ["Ibrahim", "Musa", "Adam", "Daud"], correct: "Ibrahim" },
+        { text: "Jannat mein sab se pehle kon daakhil hoga?", options: ["Muhammad", "Abu Bakr", "Musa", "Ibrahim"], correct: "Muhammad" },
+        { text: "Dozakh ka darwaza kon hai?", options: ["Malik", "Jibraeel", "Israfil", "Mikaeel"], correct: "Malik" },
+        { text: "Munkir aur Nakeer ka sawaal kahan hota hai?", options: ["Qabar mein", "Qayamat", "Hashar", "Pul Sirat"], correct: "Qabar mein" },
+        { text: "Rooh kab wapas nahi hoti?", options: ["Maut ke baad", "Neend", "Behoshi", "Qayamat tak"], correct: "Maut ke baad" },
+        { text: "Qayamat ke din kaun si cheez sab se zyada bhaari hogi?", options: ["Achcha khulq", "Namaz", "Zakat", "Hajj"], correct: "Achcha khulq" },
+        { text: "Kaun si cheez jannat ki chaabi hai?", options: ["Namaz", "Roza", "Zakat", "La ilaha illallah"], correct: "La ilaha illallah" },
+        { text: "Musaafir ki namaz kitni rakat hoti hai?", options: ["2", "4", "3", "Qasr"], correct: "Qasr" },
+        { text: "Wazu ka sirf farz kitne hain?", options: ["4", "3", "6", "2"], correct: "4" },
+        { text: "Ghusl kab farz hota hai?", options: ["Janabat", "Jumma", "Eid", "Hajj"], correct: "Janabat" },
+        { text: "Namaz mein Sajda kab dohraana padta hai?", options: ["Bhool se", "Quran padhne se", "Rukooh mein", "Qauma mein"], correct: "Bhool se" },
+        { text: "Eid ki namaz ka waqt?", options: ["Ishraq", "Zawal", "Asr", "Maghrib"], correct: "Ishraq" },
+        { text: "Roza kise kehte hain?", options: ["Bhooka rehna", "Subah se shaam tak rukna", "Pyasa rehna", "Khaana chhodna"], correct: "Subah se shaam tak rukna" },
+        { text: "I'tikaf ka matlab?", options: ["Masjid mein rukna", "Ghar mein band hona", "Safar karna", "Roza rakhna"], correct: "Masjid mein rukna" },
+        { text: "Sawaab likhne wala farishta kaun hai?", options: ["Raqeeb", "Ateed", "Jibraeel", "Mikaeel"], correct: "Raqeeb" }
+    ];
+
+    let currentIndex = 0;
+    let userScore = 0;
+    let answered = false;
+    let timerInterval = null;
+    let timeLeft = 15;
+
+    const quizContent = document.getElementById('quizContent');
+
+    function stopTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+    }
+
+    function startTimer() {
+        timeLeft = 15;
+        const timerElement = document.getElementById('timerDisplay');
+        if (timerElement) {
+            timerElement.textContent = `⏱️ ${timeLeft}s`;
+            timerElement.classList.remove('warning-timer');
+        }
+        
+        timerInterval = setInterval(() => {
+            if (answered) return;
+            
+            timeLeft--;
+            const timerEl = document.getElementById('timerDisplay');
+            if (timerEl) {
+                timerEl.textContent = `⏱️ ${timeLeft}s`;
+                if (timeLeft <= 5) {
+                    timerEl.classList.add('warning-timer');
+                } else {
+                    timerEl.classList.remove('warning-timer');
+                }
+            }
+            
+            if (timeLeft <= 0) {
+                // Time up
+                stopTimer();
+                if (!answered) {
+                    answered = true;
+                    // Auto mark as wrong
+                    const allOptions = document.querySelectorAll('.option-btn');
+                    allOptions.forEach(opt => {
+                        opt.style.pointerEvents = 'none';
+                        const optVal = opt.getAttribute('data-opt');
+                        if (optVal === questions[currentIndex].correct) {
+                            opt.classList.add('correct');
+                        }
+                    });
+                    // Show timeout message and go next after 1 sec
+                    const nextBtn = document.getElementById('nextBtn');
+                    if (nextBtn) nextBtn.disabled = false;
+                    alert("⏰ وقت ختم ہوگیا! اگلا سوال آئے گا۔");
+                    setTimeout(() => {
+                        currentIndex++;
+                        loadQuestion();
+                    }, 1000);
+                }
+            }
+        }, 1000);
+    }
+
+    function speakText(text) {
+        if ('speechSynthesis' in window) {
+            // Cancel any ongoing speech
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ur-PK';  // Urdu
+            utterance.rate = 0.9;
+            utterance.pitch = 1;
+            window.speechSynthesis.speak(utterance);
+        } else {
+            alert("آپ کا براؤزر آواز کو سپورٹ نہیں کرتا");
+        }
+    }
+
+    function loadQuestion() {
+        stopTimer();
+        
+        if (currentIndex >= questions.length) {
+            showResult();
+            return;
+        }
+
+        answered = false;
+        const q = questions[currentIndex];
+        
+        const optionsHtml = q.options.map((opt, idx) => {
+            const prefix = String.fromCharCode(65+idx);
+            return `
+                <div class="option-btn" data-opt="${opt.replace(/"/g, '&quot;')}">
+                    <span>${opt}</span>
+                    <span class="option-prefix">${prefix}</span>
+                </div>
+            `;
+        }).join('');
+
+        const html = `
+            <div class="progress-area">
+                <div class="question-counter">سوال ${currentIndex+1}/${questions.length}</div>
+                <div class="score-board">⭐ اسکور: ${userScore}</div>
+                <div class="timer-area" id="timerDisplay">⏱️ 15s</div>
+            </div>
+            <div class="question-header">
+                <button class="listen-btn" id="listenBtn">🔊 سنیں</button>
+                <div style="flex:1"></div>
+            </div>
+            <div class="question-text">${q.text}</div>
+            <div class="options-grid" id="optionsGrid">
+                ${optionsHtml}
+            </div>
+            <button class="next-btn" id="nextBtn">اگلا سوال ➡️</button>
+            <footer>📖 Quran & Islamic Quiz | Timer 15s | 🔊 سنیں</footer>
+        `;
+
+        quizContent.innerHTML = html;
+        
+        // Attach event listeners
+        document.querySelectorAll('.option-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                if (answered) return;
+                const selectedValue = btn.getAttribute('data-opt');
+                checkAnswer(selectedValue, btn);
+            });
+        });
+        
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            if (!answered) {
+                alert("براہ کرم پہلے جواب منتخب کریں");
+                return;
+            }
+            stopTimer();
+            currentIndex++;
+            loadQuestion();
+        });
+        
+        document.getElementById('listenBtn').addEventListener('click', () => {
+            speakText(q.text);
+        });
+        
+        // Start timer
+        startTimer();
+    }
+
+    function checkAnswer(selected, btnElement) {
+        const currentQ = questions[currentIndex];
+        const isCorrect = (selected === currentQ.correct);
+        
+        if (isCorrect) {
+            userScore++;
+            updateScoreHeader();
+        }
+        
+        // Highlight correct & wrong
+        const allOptions = document.querySelectorAll('.option-btn');
+        allOptions.forEach(opt => {
+            opt.style.pointerEvents = 'none';
+            const optVal = opt.getAttribute('data-opt');
+            if (optVal === currentQ.correct) {
+                opt.classList.add('correct');
+            }
+            if (optVal === selected && !isCorrect) {
+                opt.classList.add('wrong');
+            }
+        });
+        
+        answered = true;
+        stopTimer();
+    }
+    
+    function updateScoreHeader() {
+        const scoreDiv = document.querySelector('.score-board');
+        if (scoreDiv) {
+            scoreDiv.innerHTML = `⭐ اسکور: ${userScore}`;
+        }
+    }
+
+    function showResult() {
+        stopTimer();
+        const percentage = Math.round((userScore / questions.length) * 100);
+        let message = "";
+        if (percentage >= 80) message = "💚 بہت خوب! ماشاءاللہ";
+        else if (percentage >= 50) message = "👍 اچھا ہے، مزید پڑھیں";
+        else message = "📚 مزید مطالعہ کریں، ان شاء اللہ بہتر ہوگا";
+        
+        const html = `
+            <div class="result-area">
+                <div class="quran-sticker" style="position:relative; display:inline-block; margin-bottom:10px;">📖</div>
+                <h2>✨ نتیجہ ✨</h2>
+                <div class="result-score">${userScore} / ${questions.length}</div>
+                <div style="font-size:24px; margin:15px; font-weight:bold;">${percentage}%</div>
+                <p style="font-size:18px; margin:20px;">${message}</p>
+                <button class="restart-btn" id="restartBtn">🔄 دوبارہ شروع کریں</button>
+                <footer>📖 سوالات صرف آپ کی مرضی کے تھے | Timer + Listen</footer>
+            </div>
+        `;
+        quizContent.innerHTML = html;
+        document.getElementById('restartBtn').addEventListener('click', () => {
+            currentIndex = 0;
+            userScore = 0;
+            answered = false;
+            loadQuestion();
+        });
+    }
+
+    // start game
+    loadQuestion();
+</script>
+</body>
+</html>
